@@ -9,59 +9,99 @@ const StudentDashboard = () => {
     api
       .get("/Student/my-courses")
       .then((res) => setCourses(res.data))
-      .catch((err) => console.error(err))
+      .catch((err) => console.error("Failed to load courses", err))
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading)
-    return <div className="p-6 text-stone-500">Loading courses...</div>;
-
   return (
-    <div className="p-6">
-      <h2 className="text-3xl font-bold mb-6 text-stone-800 dark:text-white">
-        My Registered Courses
-      </h2>
-
-      {courses.length === 0 ? (
-        <div className="p-8 bg-white dark:bg-midnight-900 rounded-xl border border-stone-200 dark:border-midnight-800 text-center text-stone-500">
-          You are not enrolled in any courses yet.
+    <div className="space-y-10 animate-fade-in">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
+        <div>
+          <h2 className="text-3xl font-extrabold text-stone-800 dark:text-white">
+            My Registered Courses
+          </h2>
+          <p className="mt-2 text-lg text-stone-600 dark:text-slate-400">
+            View all courses you're currently enrolled in this semester.
+          </p>
         </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="text-right">
+          <p className="text-sm text-stone-500 dark:text-slate-500">
+            Total Enrolled
+          </p>
+          <p className="text-4xl font-bold text-stone-800 dark:text-white">
+            {courses.length}
+          </p>
+        </div>
+      </div>
+
+      {/* Loading State */}
+      {loading && (
+        <div className="flex flex-col items-center justify-center py-20">
+          <div className="h-12 w-12 animate-spin rounded-full border-4 border-blue-500 border-t-transparent mb-4" />
+          <p className="text-lg text-stone-500 dark:text-slate-400">
+            Loading your courses...
+          </p>
+        </div>
+      )}
+
+      {/* Empty State */}
+      {!loading && courses.length === 0 && (
+        <div className="overflow-hidden rounded-3xl bg-white/80 dark:bg-midnight-900/90 backdrop-blur-lg border border-stone-200/50 dark:border-midnight-800/50 shadow-2xl p-16 text-center">
+          <span className="text-8xl block mb-6">📚</span>
+          <h3 className="text-2xl font-bold text-stone-700 dark:text-white mb-3">
+            No Courses Yet
+          </h3>
+          <p className="text-lg text-stone-500 dark:text-slate-400 max-w-md mx-auto">
+            You are not enrolled in any courses for the current semester. Contact your admin if this seems incorrect.
+          </p>
+        </div>
+      )}
+
+      {/* Courses Grid */}
+      {!loading && courses.length > 0 && (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
           {courses.map((course, index) => (
             <div
               key={index}
-              className="bg-white dark:bg-midnight-900 p-6 rounded-2xl border border-stone-200 dark:border-midnight-800 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
+              className="group relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-500 to-purple-600 p-1 shadow-xl transition-all hover:scale-[1.03] hover:shadow-2xl"
             >
-              <div className="flex justify-between items-start mb-4">
-                <div className="p-3 bg-indigo-50 dark:bg-indigo-900/20 rounded-xl text-indigo-600 dark:text-indigo-400">
-                  <span className="text-2xl">📖</span>
-                </div>
-                <span className="px-3 py-1 text-xs font-semibold bg-stone-100 dark:bg-midnight-800 rounded-full text-stone-500 dark:text-slate-400">
-                  {course.courseCode}
-                </span>
-              </div>
-              <h3 className="text-xl font-bold text-stone-800 dark:text-white mb-1">
-                {course.courseName}
-              </h3>
-              <p className="text-sm text-stone-500 dark:text-slate-500 mb-4">
-                Section:{" "}
-                <span className="font-semibold text-stone-700 dark:text-stone-300">
-                  {course.sectionName}
-                </span>
-              </p>
-
-              <div className="pt-4 border-t border-stone-100 dark:border-midnight-800 flex items-center gap-3">
-                <div className="w-8 h-8 rounded-full bg-stone-200 dark:bg-midnight-800 flex items-center justify-center text-xs font-bold text-stone-600 dark:text-stone-400">
-                  {course.teacherName.charAt(0)}
-                </div>
+              <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity" />
+              <div className="relative h-full bg-white dark:bg-midnight-900 rounded-[22px] p-8 flex flex-col justify-between">
+                {/* Top Section */}
                 <div>
-                  <p className="text-xs text-stone-400 uppercase font-bold">
-                    Instructor
+                  <div className="flex items-center justify-between mb-6">
+                    <div className="p-4 bg-indigo-100 dark:bg-indigo-900/40 rounded-2xl text-indigo-600 dark:text-indigo-300">
+                      <span className="text-4xl">📖</span>
+                    </div>
+                    <span className="px-4 py-2 bg-stone-100 dark:bg-midnight-800 rounded-full text-sm font-bold text-stone-600 dark:text-slate-300">
+                      {course.courseCode}
+                    </span>
+                  </div>
+
+                  <h3 className="text-2xl font-extrabold text-stone-800 dark:text-white mb-3 line-clamp-2">
+                    {course.courseName}
+                  </h3>
+
+                  <p className="text-stone-600 dark:text-slate-400 mb-6">
+                    <span className="font-semibold">Section:</span>{" "}
+                    {course.sectionName}
                   </p>
-                  <p className="text-sm font-medium text-stone-700 dark:text-stone-300">
-                    {course.teacherName}
-                  </p>
+                </div>
+
+                {/* Instructor */}
+                <div className="flex items-center gap-4 pt-6 border-t border-stone-200/50 dark:border-midnight-800">
+                  <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-xl font-bold shadow-lg">
+                    {course.teacherName.charAt(0).toUpperCase()}
+                  </div>
+                  <div>
+                    <p className="text-xs uppercase font-bold text-stone-500 dark:text-slate-500">
+                      Instructor
+                    </p>
+                    <p className="text-lg font-semibold text-stone-800 dark:text-white">
+                      {course.teacherName}
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
